@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reproductor TV</title>
+    <style>
+        body { margin: 0; padding: 0; background: black; }
+        video { width: 100%; height: 100vh; }
+    </style>
+</head>
+<body>
+    <video id="videoPlayer" controls autoplay>
+        <source src="" type="video/mp4">
+    </video>
+
+    <script>
+        // Recibir comandos del panel principal
+        window.addEventListener('message', function(event) {
+            const video = document.getElementById('videoPlayer');
+            const data = event.data;
+            
+            switch(data.comando) {
+                case 'play':
+                    video.play();
+                    break;
+                case 'pause':
+                    video.pause();
+                    break;
+                case 'mute':
+                    video.muted = data.valor;
+                    break;
+                case 'volume':
+                    video.volume = data.valor;
+                    break;
+                case 'cambiarCanal':
+                    video.src = data.url;
+                    video.load();
+                    video.play();
+                    break;
+                case 'fullscreen':
+                    if (video.requestFullscreen) {
+                        video.requestFullscreen();
+                    }
+                    break;
+            }
+        });
+        
+        // Cargar canal inicial desde URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const canalInicial = urlParams.get('canal');
+        if (canalInicial) {
+            document.getElementById('videoPlayer').src = canalInicial;
+        }
+    </script>
+</body>
+</html>
